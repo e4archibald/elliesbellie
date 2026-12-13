@@ -4,24 +4,26 @@ import { url, shortDate } from '../lib/site';
 import { tilt, type Entry } from '../lib/entries';
 
 interface Props {
-  /** An entry with at least two gallery images; the first two are compared. */
+  /** An entry with at least two gallery images. The first is compared with
+   *  the last: where the drawing started, and where it ended up. */
   entry: Entry;
 }
 const { entry } = Astro.props;
 const { title, kicker, blurb, date, gallery = [] } = entry.data;
-const [a, b] = gallery;
+const a = gallery[0];
+const b = gallery[gallery.length - 1];
 const href = url(`/log/${entry.id}/`);
 const widths = [400, 640, 860];
 const sizes = '(max-width: 760px) 86vw, 430px';
 ---
 
 <!--
-  Two stages of one piece, one over the other, and a line between them to
-  drag. The first stage covers the second at the start: the reveal is the
-  reader's to make.
+  The first and last stages of one piece, one over the other, and a line
+  between them to drag. The first stage covers the last at the start: the
+  reveal is the reader's to make.
 -->
 {
-  a && b && (
+  a && b && a !== b && (
     <section class="two wrap" aria-labelledby="two-h">
       <div class="two-text">
         <p class="kicker">
