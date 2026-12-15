@@ -12,4 +12,11 @@ const site = 'https://elliesbellie.com';
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  vite: {
+    build: {
+      // three.js, for the 3D view of a drawing taken apart, is one chunk of
+      // about 540 KB (135 KB gzipped), fetched only by a page that has one.
+      chunkSizeWarningLimit: 600,
+    },
+  },
 });

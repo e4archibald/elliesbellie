@@ -119,13 +119,17 @@ const countOf = (slug: string) => entries.filter((e) => e.data.category === slug
     overflow: visible;
     pointer-events: none;
   }
+  /* The circle is one dash the length of the path, kept just past its end
+     until it is drawn: the gap after it is long enough that nothing of the
+     next one shows, and the round cap of a dash cut off exactly at the start
+     would leave a dot. */
   .filters path {
     fill: none;
     stroke: var(--accent);
     stroke-width: 2;
     stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
     transition: stroke-dashoffset 0.15s;
   }
   .filters button[aria-pressed='true'] path {
@@ -215,14 +219,9 @@ const countOf = (slug: string) => entries.filter((e) => e.data.category === slug
 </style>
 
 <script>
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  import { fitRing } from '../lib/pen';
 
-  // A loose pen circle, fitted to the box it goes round.
-  const ring = (w: number, h: number) =>
-    `M${w * 0.5} ${h * 0.1} C${w * 0.86} ${h * 0.03} ${w * 0.99} ${h * 0.32} ${w * 0.97} ${h * 0.55} ` +
-    `C${w * 0.93} ${h * 0.9} ${w * 0.4} ${h * 0.98} ${w * 0.12} ${h * 0.85} ` +
-    `C${w * 0.02} ${h * 0.74} ${w * 0.03} ${h * 0.26} ${w * 0.3} ${h * 0.13} ` +
-    `C${w * 0.45} ${h * 0.07} ${w * 0.6} ${h * 0.08} ${w * 0.68} ${h * 0.12}`;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const table of document.querySelectorAll<HTMLElement>('[data-table]')) {
     const board = table.querySelector<HTMLElement>('.board')!;
@@ -249,14 +248,7 @@ const countOf = (slug: string) => entries.filter((e) => e.data.category === slug
     if (filters) {
       filters.hidden = false;
       const buttons = [...filters.querySelectorAll<HTMLButtonElement>('button')];
-      const fit = () =>
-        buttons.forEach((b) => {
-          const svg = b.querySelector('svg')!;
-          const w = b.offsetWidth + 12;
-          const h = b.offsetHeight + 4;
-          svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-          svg.querySelector('path')!.setAttribute('d', ring(w, h));
-        });
+      const fit = () => buttons.forEach(fitRing);
       document.fonts.ready.then(fit);
       addEventListener('resize', fit);
 

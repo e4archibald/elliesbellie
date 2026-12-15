@@ -30,6 +30,13 @@ const log = defineCollection({
             alt: z.string(),
             /** A few words under the image — "Construction lines". */
             caption: z.string().optional(),
+            /**
+             * Optional. What was drawn at this stage and nothing else, made by
+             * tools/stage-layers.py. Not a picture but data in its channels.
+             * When every image in the gallery has one, the entry page takes
+             * the drawing apart into them, in 3D.
+             */
+            layer: image().optional(),
           }),
         )
         .optional(),

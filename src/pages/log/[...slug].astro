@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Frame from '../../components/Frame.astro';
+import Layers from '../../components/Layers.astro';
 import Scribble from '../../components/Scribble.astro';
 import { allEntries, tilt, type Entry } from '../../lib/entries';
 import { categoryBySlug } from '../../data/categories';
@@ -36,6 +37,13 @@ for (let r = 0; r < plates.length; r += PER_ROW) {
   rows.push({ plates: row, ratio: row.reduce((sum, plate) => sum + plate.ratio, 0) });
 }
 
+// The stages of one drawing that each come with a layer map are also taken
+// apart, in 3D, above the photographs.
+const layered =
+  plates.length > 1 && plates.every((plate) => plate.layer)
+    ? plates.map((plate) => ({ image: plate.image, layer: plate.layer!, caption: plate.caption }))
+    : undefined;
+
 // Previous / next by date, so an entry is never a dead end.
 const all = await allEntries();
 const i = all.findIndex((e) => e.id === entry.id);
@@ -56,6 +64,8 @@ const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
         <a href={url(`/c/${entry.data.category}/`)}>{category?.name ?? entry.data.category}</a>
       </p>
     </header>
+
+    {layered && <Layers plates={layered} />}
 
     {
       plates.length > 0 ? (

@@ -55,7 +55,7 @@ that stands for the entry everywhere else — the cards and the log — so it is
 usually one of the gallery images too.
 
 The newest entry with two or more gallery images also gets the slider on the
-homepage: the first image laid over the second, with a line to drag between
+homepage: the first image laid over the last, with a line to drag between
 them. The captions label its two ends. A run of separate frames — a roll, a
 walk — has no before and after to compare, so mark it `series: true` and it is
 left off the slider (see `somebody-was-blowing-bubbles.md`).
@@ -75,6 +75,40 @@ gallery:
 A title, blurb or alt text with a colon followed by a space in it has to be
 quoted, or written as a `>-` block the way `a-face-from-the-guidelines-up.md`
 does it.
+
+### A drawing taken apart
+
+Photograph a drawing at each stage as it goes, and the entry page can also
+take it apart in 3D: a sheet of tracing paper for each stage, holding only
+what was drawn then. It rubs itself out and draws itself again, stage by
+stage, then comes apart, and can be turned and stepped through (see
+`a-figure-box-by-box.md`). The photos go through `tools/stage-layers.py`
+instead of `clean-sketch.py`, in the order they were taken, the finished one
+last:
+
+```bash
+python3 tools/stage-layers.py src/content/log/name IMG_1.jpg IMG_2.jpg IMG_3.jpg
+```
+
+It cleans them the same way, lines each stage up exactly over the finished
+drawing, crops them all alike, and writes `name-1.jpg` … for the gallery and
+a `name-1-layer.png` … beside each: not pictures, but what that stage added
+and the order it went down in. Give each gallery image its `layer`:
+
+```yaml
+gallery:
+  - image: ./name-1.jpg
+    layer: ./name-1-layer.png
+    alt: What this one shows
+    caption: Line of action
+```
+
+When every image in a gallery has one, the 3D view goes above the photos.
+Without JavaScript or WebGL it is not shown, and the photos are the page as
+before. The tool reports a stage that adds almost nothing new; that is
+usually the same moment photographed twice, and is better left out. It
+needs Pillow, numpy, OpenCV, SciPy and scikit-image (`pip install pillow
+numpy opencv-python-headless scipy scikit-image`).
 
 ### Images
 
@@ -151,11 +185,13 @@ means changing that one line (plus a `base` if it moves under a path).
 ```
 src/
   components/     Wordmark, Nav (+ theme toggle), DrawnHeadline, Compare,
-                  Table, EntryCard, Frame, Scribble, PencilTrail, Footer
+                  Table, EntryCard, Frame, Layers, Scribble, PencilTrail,
+                  Footer
   content/log/    the entries — one Markdown file each
   data/           the five categories, in page order
   layouts/        Base: head, fonts, theme script, nav + footer
-  lib/            entry queries, date formatting, base-aware url()
+  lib/            entry queries, date formatting, base-aware url(), the
+                  pen circle, the 3D view (three.js, loaded only where used)
   pages/          / · /log/ · /log/[slug]/ · /c/[category]/ · /about/ · /rss.xml
   styles/         global.css (both palettes), fonts.css + the woff2 files
 ```
