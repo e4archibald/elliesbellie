@@ -79,21 +79,35 @@ does it.
 ### A drawing taken apart
 
 Photograph a drawing at each stage as it goes, and the entry page can also
-take it apart in 3D: a sheet of tracing paper for each stage, holding only
-what was drawn then. It rubs itself out and draws itself again, stage by
-stage, then comes apart, and can be turned and stepped through (see
-`a-figure-box-by-box.md`). The photos go through `tools/stage-layers.py`
-instead of `clean-sketch.py`, in the order they were taken, the finished one
-last:
+take it apart in 3D: sheets of tracing paper, each holding only what was
+drawn on it. It rubs itself out and draws itself again, photo by photo, then
+comes apart, and can be turned and stepped through (see
+`a-figure-box-by-box.md`, and `down-on-one-hand.md` for a long one). The
+photos go through `tools/stage-layers.py` instead of `clean-sketch.py`, in the
+order they were taken, the finished one last:
 
 ```bash
 python3 tools/stage-layers.py src/content/log/name IMG_1.jpg IMG_2.jpg IMG_3.jpg
 ```
 
-It cleans them the same way, lines each stage up exactly over the finished
-drawing, crops them all alike, and writes `name-1.jpg` … for the gallery and
-a `name-1-layer.png` … beside each: not pictures, but what that stage added
-and the order it went down in. Give each gallery image its `layer`:
+That makes a sheet for each photo. For a long run of photos, put several on
+one sheet, with a `/` between the sheets:
+
+```bash
+python3 tools/stage-layers.py src/content/log/name IMG_1.jpg / IMG_2.jpg IMG_3.jpg / IMG_4.jpg IMG_5.jpg
+```
+
+Every photo is still a step of its own while it draws itself again; the
+sheets are only what it comes apart into. The tool cleans them the same way,
+lines each one up exactly over the ones after it (bending the page a little,
+since a sketchbook page is never quite flat), crops them all alike, and
+writes `name-1.jpg` … for the gallery, and a `name-K-layer.png` for each
+sheet, K the number of its last photo: not pictures, but what that sheet
+holds and the order it went down in. Lines rubbed out on the way are kept on
+the sheet they were drawn on, with the photo they went by, so they go again
+as it draws itself, and stay faintly on their sheet once it is apart. Give the
+last image of each sheet its `layer`, and, if its caption will not do, a
+`sheet` to name it:
 
 ```yaml
 gallery:
@@ -101,14 +115,26 @@ gallery:
     layer: ./name-1-layer.png
     alt: What this one shows
     caption: Line of action
+  - image: ./name-2.jpg
+    alt: What this one shows
+    caption: A box for the head
+  - image: ./name-3.jpg
+    layer: ./name-3-layer.png
+    sheet: Head and ribcage
+    alt: What this one shows
+    caption: Shoulders
 ```
 
-When every image in a gallery has one, the 3D view goes above the photos.
-Without JavaScript or WebGL it is not shown, and the photos are the page as
-before. The tool reports a stage that adds almost nothing new; that is
-usually the same moment photographed twice, and is better left out. It
-needs Pillow, numpy, OpenCV, SciPy and scikit-image (`pip install pillow
-numpy opencv-python-headless scipy scikit-image`).
+The tool prints that much for you, with the gaps to fill in. When the last
+image of a gallery has a layer, and another one does too, the 3D view goes
+above the photos: with a button for each sheet, or, where a sheet holds
+several photos, a scrubber through all of them. Without JavaScript or WebGL
+it is not shown, and the photos are the page as before. A gallery of more
+than six images goes three to a row (two on a phone). The tool reports a
+photo that adds almost nothing new and rubs nothing out; that is usually the
+same moment photographed twice, and is better left out. It needs Pillow,
+numpy, OpenCV, SciPy and scikit-image (`pip install pillow numpy
+opencv-python-headless scipy scikit-image`).
 
 ### Images
 

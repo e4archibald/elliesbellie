@@ -3,16 +3,34 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
-  /** The stages, in order, each with the layer map tools/stage-layers.py
-   *  made for it. The last is the finished drawing. */
-  plates: { image: ImageMetadata; layer: ImageMetadata; caption?: string }[];
+  /** The stages, in order, the finished drawing last: every photo of the
+   *  gallery. Those with a layer map from tools/stage-layers.py each close a
+   *  sheet, which holds what was drawn since the sheet before it. */
+  plates: { image: ImageMetadata; layer?: ImageMetadata; caption?: string; sheet?: string }[];
 }
 const { plates } = Astro.props;
 const finished = plates[plates.length - 1].image;
-const n = plates.length;
-const count = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n - 2] ?? String(n);
-const number = (k: number) => String(k).padStart(2, '0');
+const P = plates.length;
 const caption = (k: number) => plates[k].caption ?? `stage ${k + 1}`;
+const number = (k: number) => String(k).padStart(2, '0');
+const WORDS = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty';
+const say = (n: number) => WORDS.split(' ')[n - 1] ?? String(n);
+
+// The sheets: each the run of photos up to the next one with a layer.
+const sheets: { layer: ImageMetadata; label: string; from: number; to: number }[] = [];
+plates.forEach((plate, k) => {
+  if (!plate.layer) return;
+  const from = sheets.length ? sheets[sheets.length - 1].to + 1 : 0;
+  sheets.push({ layer: plate.layer, label: plate.sheet ?? caption(k), from, to: k });
+});
+const S = sheets.length;
+// Where a sheet holds several photos, the photos are stepped through on a
+// scrubber; where each has its own, its own button.
+const many = P > S;
+// A sheet goes by the numbers of its photos, as they are numbered below.
+const span = ({ from, to }: (typeof sheets)[number]) =>
+  from === to ? number(to + 1) : `${number(from + 1)}–${number(to + 1)}`;
+const ends = new Set([0, ...sheets.map((s) => s.to + 1)]);
 
 // Kept clear round the drawing, as a fraction of the view's width and height.
 // The poster is inset by the same, and the 3D view fits to it.
@@ -20,22 +38,31 @@ const MARGIN: [number, number] = [0.05, 0.05];
 const data = JSON.stringify({
   aspect: finished.width / finished.height,
   margin: MARGIN,
-  layers: plates.map((p, k) => ({ src: p.layer.src, caption: caption(k).toLowerCase() })),
+  sheets: sheets.map((s) => ({ src: s.layer.src, photos: s.to - s.from + 1 })),
+  photos: plates.map((_, k) => caption(k).toLowerCase()),
 });
+const label = many
+  ? `The drawing in 3D: what each of its ${say(P)} photographed stages added, on ${say(S)} sheets of tracing paper. The arrow keys turn it.`
+  : `The drawing in 3D, a sheet for each of its ${say(S)} stages. The arrow keys turn it.`;
 ---
 
 <!--
-  The drawing taken apart. Each stage is a sheet of tracing paper holding
-  only what was drawn at that stage; laid flat they make the finished
-  drawing, and lifted apart they show how it was built. It rubs itself out
-  and draws itself again, stage by stage, when it comes into view, then comes
-  apart; after that it can be turned and stepped through. It is all
-  JavaScript and WebGL, so without them it is not shown at all, and the
+  The drawing taken apart. What was drawn is on sheets of tracing paper, each
+  holding only its own part of the drawing; laid flat they make the finished
+  drawing, and lifted apart they show how it was built, with whatever was
+  rubbed out on the way left faintly on the sheet it was drawn on. It rubs
+  itself out and draws itself again, photo by photo, when it comes into view,
+  then comes apart; after that it can be turned and stepped through. It is
+  all JavaScript and WebGL, so without them it is not shown at all, and the
   photographs below it are the whole story. Until it is ready, the finished
   drawing stands in for it, exactly where the first frame will put it.
 -->
-<figure class="layers wrap" data-layers={data} style={`--mx:${MARGIN[0] * 100}%; --my:${MARGIN[1] * 100}%`}>
-  <div class="layers-stage" tabindex="0" role="img" aria-label={`The drawing in 3D, a sheet for each of its ${count} stages. The arrow keys turn it.`}>
+<figure
+  class:list={['layers wrap', { 'layers--many': S > 4 }]}
+  data-layers={data}
+  style={`--mx:${MARGIN[0] * 100}%; --my:${MARGIN[1] * 100}%`}
+>
+  <div class="layers-stage" tabindex="0" role="img" aria-label={label}>
     <Image
       class="layers-poster"
       src={finished}
@@ -48,9 +75,9 @@ const data = JSON.stringify({
     <p class="layers-now hand" aria-hidden="true"></p>
     <div class="layers-tags" aria-hidden="true">
       {
-        plates.map((_, k) => (
+        sheets.map((s, k) => (
           <span class="layers-tag hand" data-tag={k + 1}>
-            <span class="mono">{number(k + 1)}</span> {caption(k)}
+            <span class="mono">{span(s)}</span> {s.label}
           </span>
         ))
       }
@@ -58,23 +85,49 @@ const data = JSON.stringify({
     <p class="layers-hint hand" aria-hidden="true"></p>
   </div>
   <figcaption class="visually-hidden">
-    The drawing taken apart into the {count} stages it was drawn in, each on its own sheet of tracing paper.
-    The same stages are photographed below.
+    {
+      many
+        ? `The drawing taken apart onto ${say(S)} sheets of tracing paper, in the order it was drawn: ${sheets.map((s) => s.label.toLowerCase()).join('; ')}. The ${say(P)} photographs it was made from are below.`
+        : `The drawing taken apart into the ${say(S)} stages it was drawn in, each on its own sheet of tracing paper. The same stages are photographed below.`
+    }
   </figcaption>
 
   <div class="layers-bar">
-    <div class="layers-steps" role="group" aria-label="Show the drawing as it was at">
-      {
-        plates.map((_, k) => (
-          <button type="button" class="hand" data-stage={k + 1} aria-pressed={k === n - 1 ? 'true' : 'false'}>
-            <span class="mono">{number(k + 1)}</span> {caption(k)}
-            <svg aria-hidden="true">
-              <path pathLength="1" d="" />
-            </svg>
-          </button>
-        ))
-      }
-    </div>
+    {
+      many ? (
+        <div class="layers-scrub">
+          <p class="layers-at hand" aria-hidden="true">
+            <span class="mono">{number(P)}</span> {caption(P - 1)}
+          </p>
+          <div class="layers-track" style="--now: 1">
+            {[...Array(P + 1).keys()].map((k) => (
+              <span class:list={['layers-tick', { 'is-end': ends.has(k) }]} style={`--at: ${(k / P).toFixed(4)}`} />
+            ))}
+            <input
+              type="range"
+              min="0"
+              max={P}
+              step="1"
+              value={P}
+              data-scrub
+              aria-label="Show the drawing as it was at"
+              aria-valuetext={`Photo ${P} of ${P}: ${caption(P - 1).toLowerCase()}`}
+            />
+          </div>
+        </div>
+      ) : (
+        <div class="layers-steps" role="group" aria-label="Show the drawing as it was at">
+          {sheets.map((s, k) => (
+            <button type="button" class="hand" data-stage={k + 1} aria-pressed={k === S - 1 ? 'true' : 'false'}>
+              <span class="mono">{span(s)}</span> {s.label}
+              <svg aria-hidden="true">
+                <path pathLength="1" d="" />
+              </svg>
+            </button>
+          ))}
+        </div>
+      )
+    }
     <div class="layers-acts">
       <button type="button" class="hand" data-act="apart">take it apart</button>
       <button type="button" class="hand" data-act="again">draw it again</button>
@@ -166,6 +219,11 @@ const data = JSON.stringify({
   }
   .layers-tag:nth-child(even) {
     --tilt: 1.5deg;
+  }
+  /* Many sheets lie close together: smaller scraps, so they fit. */
+  .layers--many .layers-tag {
+    padding: 0 7px 1px;
+    font-size: 18px;
   }
   .layers-tag .mono,
   .layers-now :global(.mono),
@@ -286,7 +344,121 @@ const data = JSON.stringify({
     color: var(--accent-hover);
   }
 
+  /* With many photos to a sheet: a pencil line with a tick for each photo,
+     the ends of the sheets longer, darker as far as the drawing has got, and
+     a ring of pen on the photo it is at. */
+  .layers-scrub {
+    flex: 1 1 360px;
+    max-width: 640px;
+  }
+  .layers-at {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    font-size: 21px;
+    text-transform: lowercase;
+  }
+  .layers-at :global(.mono) {
+    margin-right: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+  .layers-track {
+    --thumb: 26px;
+    position: relative;
+    height: 44px;
+  }
+  .layers-track::before,
+  .layers-track::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(var(--thumb) / 2);
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: var(--rule);
+  }
+  .layers-track::before {
+    right: calc(var(--thumb) / 2);
+  }
+  .layers-track::after {
+    width: calc((100% - var(--thumb)) * var(--now));
+    background: var(--text-3);
+    transition: width 0.3s var(--ease);
+  }
+  .layers-tick {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+    width: 2px;
+    height: 10px;
+    margin: -5px 0 0 -1px;
+    border-radius: 1px;
+    background: var(--text-3);
+    opacity: 0.6;
+  }
+  .layers-tick.is-end {
+    height: 20px;
+    margin-top: -10px;
+    opacity: 1;
+  }
+  .layers-track input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .layers-track input::-webkit-slider-runnable-track {
+    height: 100%;
+    background: none;
+  }
+  .layers-track input::-moz-range-track {
+    background: none;
+  }
+  .layers-track input::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((44px - var(--thumb)) / 2);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .layers-track input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .layers-track input:focus-visible {
+    outline: none;
+  }
+  .layers-track input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .layers-track input:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
   @media (max-width: 620px) {
+    .layers-scrub {
+      flex-basis: 100%;
+    }
     .layers-stage {
       height: clamp(420px, 72vh, 640px);
       height: clamp(420px, 72svh, 640px);

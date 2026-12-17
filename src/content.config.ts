@@ -31,12 +31,19 @@ const log = defineCollection({
             /** A few words under the image — "Construction lines". */
             caption: z.string().optional(),
             /**
-             * Optional. What was drawn at this stage and nothing else, made by
-             * tools/stage-layers.py. Not a picture but data in its channels.
-             * When every image in the gallery has one, the entry page takes
-             * the drawing apart into them, in 3D.
+             * Optional. Made by tools/stage-layers.py: a sheet of tracing
+             * paper holding what was drawn at this stage, and at any stages
+             * just before it that have no layer of their own. Not a picture
+             * but data in its channels. When the last image in the gallery
+             * has one, and so does another, the entry page takes the drawing
+             * apart into them, in 3D.
              */
             layer: image().optional(),
+            /**
+             * Optional, with a layer: a few words for its sheet in the 3D
+             * view — "Head and ribcage". Without them, the caption names it.
+             */
+            sheet: z.string().optional(),
           }),
         )
         .optional(),
