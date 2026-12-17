@@ -21,10 +21,12 @@ const { image, imageAlt, gallery } = entry.data;
 // A gallery is laid out in rows of two, each image given width in proportion
 // to its own shape so that the pair come out the same height. Two stages of a
 // drawing sit side by side; a longer run of frames goes two to a row, because
-// four in one row would each be too small to look at. The flex-grow is that
-// proportion as a whole number: a flex-grow total below 1 would leave part of
-// the row empty, which a single portrait (0.7) on its own would do.
-const PER_ROW = 2;
+// four in one row would each be too small to look at. A long run, though,
+// goes three to a row: two to a row, it would go on for pages. The flex-grow
+// is that proportion as a whole number: a flex-grow total below 1 would leave
+// part of the row empty, which a single portrait (0.7) on its own would do.
+const MANY = (gallery?.length ?? 0) > 6;
+const PER_ROW = MANY ? 3 : 2;
 const plates = (gallery ?? []).map((plate, i) => ({
   ...plate,
   n: i + 1,
@@ -37,11 +39,12 @@ for (let r = 0; r < plates.length; r += PER_ROW) {
   rows.push({ plates: row, ratio: row.reduce((sum, plate) => sum + plate.ratio, 0) });
 }
 
-// The stages of one drawing that each come with a layer map are also taken
-// apart, in 3D, above the photographs.
+// The stages of one drawing, when they come with layer maps, are also taken
+// apart in 3D above the photographs: each map a sheet, holding what was drawn
+// since the one before it.
 const layered =
-  plates.length > 1 && plates.every((plate) => plate.layer)
-    ? plates.map((plate) => ({ image: plate.image, layer: plate.layer!, caption: plate.caption }))
+  plates.length > 1 && plates[plates.length - 1].layer && plates.filter((plate) => plate.layer).length > 1
+    ? plates.map(({ image, layer, caption, sheet }) => ({ image, layer, caption, sheet }))
     : undefined;
 
 // Previous / next by date, so an entry is never a dead end.
@@ -69,7 +72,7 @@ const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
 
     {
       plates.length > 0 ? (
-        <div class="wrap figure rows">
+        <div class:list={['wrap figure rows', { 'rows--many': MANY }]}>
           {rows.map((row) => (
             <div
               class:list={['plates', { 'plates--lone': row.plates.length < PER_ROW && rows.length > 1 }]}
@@ -86,7 +89,11 @@ const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
                       alt={plate.alt}
                       category={entry.data.category}
                       widths={[400, 640, 960, 1280]}
-                      sizes="(max-width: 620px) 92vw, (max-width: 1100px) 46vw, 500px"
+                      sizes={
+                        MANY
+                          ? '(max-width: 620px) 45vw, (max-width: 1100px) 30vw, 330px'
+                          : '(max-width: 620px) 92vw, (max-width: 1100px) 46vw, 500px'
+                      }
                       loading={plate.n <= PER_ROW ? 'eager' : 'lazy'}
                     />
                   </div>
@@ -419,6 +426,19 @@ const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
       flex: none;
       width: min(100%, calc(var(--fit-h) * var(--r-plate)));
       margin-inline: auto;
+    }
+    /* A long run, two to a row: one to a row, it would go on for pages. */
+    .rows--many {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s6) var(--s4);
+    }
+    .rows--many .plates {
+      display: contents;
+    }
+    .rows--many .plate figcaption {
+      margin-top: 12px;
+      font-size: 19px;
     }
   }
 </style>
