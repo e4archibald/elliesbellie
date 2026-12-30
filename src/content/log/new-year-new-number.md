@@ -1,9 +1,9 @@
 ---
-title: the changing of an arbitrary number
+title: new year, new number
 date: 2026-12-30
 category: essays
 kicker: 400 WORDS
-blurb: why are we waiting for the new year.
+blurb: is it the idea of new year that is new.
 slot: essay
 ---
 
@@ -21,7 +21,7 @@ are you willing to quit your social media addiction and miss out on jokes becaus
 
 are you willing to have self control to turn off the netflix series even though you really want just one more episode ?
 
-are you willing to struggle with the embarrassment of being bad at something, whilst having the mental fortitude to persist with only the vision of your past self ?
+are you willing to struggle with the embarrassment of being bad at something, whilst having the mental fortitude to persist with only the vision from your past self ?
 
 they sound so simple really.
 
