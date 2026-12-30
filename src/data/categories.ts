@@ -21,7 +21,7 @@ export const CATEGORIES = [
     slug: 'essays',
     name: 'ESSAYS',
     label: 'Essays, on whatever',
-    blurb: 'The next one is being written.',
+    blurb: 'Thoughts, written down.',
   },
   {
     slug: 'electronics',
