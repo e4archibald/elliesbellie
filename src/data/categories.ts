@@ -21,7 +21,7 @@ export const CATEGORIES = [
     slug: 'essays',
     name: 'ESSAYS',
     label: 'Essays, on whatever',
-    blurb: 'Any instrument worth keeping resists being hurried. The argument is self-serving.',
+    blurb: 'The next one is being written.',
   },
   {
     slug: 'electronics',
