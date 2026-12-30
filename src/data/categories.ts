@@ -9,7 +9,7 @@ export const CATEGORIES = [
     slug: 'photography',
     name: 'PHOTOGRAPHY',
     label: 'Photography, on film',
-    blurb: 'Portra 400, mostly. Taken while waiting for someone who did not come, and better for it.',
+    blurb: 'Photographs, taken on film.',
   },
   {
     slug: 'drawing',
@@ -21,19 +21,19 @@ export const CATEGORIES = [
     slug: 'essays',
     name: 'ESSAYS',
     label: 'Essays, on whatever',
-    blurb: 'Any instrument worth keeping resists being hurried. The argument is self-serving.',
+    blurb: 'Thoughts, written down.',
   },
   {
     slug: 'electronics',
     name: 'ELECTRONICS',
     label: 'Electronics & lasers',
-    blurb: 'Build notes, schematics, and an honest account of what went wrong first.',
+    blurb: 'Build notes and schematics.',
   },
   {
     slug: 'found',
     name: 'FOUND',
     label: 'Found things',
-    blurb: "Advertisements, diagrams, offcuts, other people's better ideas. Filed loosely.",
+    blurb: 'Things found, and kept.',
   },
 ] as const;
 
