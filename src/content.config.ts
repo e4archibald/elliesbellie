@@ -48,6 +48,22 @@ const log = defineCollection({
         )
         .optional(),
       /**
+       * Optional. Places elsewhere on the web, each on its own scrap of paper
+       * under the body, in this order.
+       */
+      links: z
+        .array(
+          z.object({
+            name: z.string(),
+            /** The whole address, https:// and all. */
+            url: z.url(),
+            note: z.string(),
+            /** A screenshot of it. Without one, the scrap is just the words. */
+            image: image().optional(),
+          }),
+        )
+        .optional(),
+      /**
        * The gallery is a run of separate frames — a roll, a walk — rather
        * than the stages of one piece, so it is never put on the homepage
        * slider, which is for comparing a before with an after.

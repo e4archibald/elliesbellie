@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Frame from '../../components/Frame.astro';
 import Layers from '../../components/Layers.astro';
+import Links from '../../components/Links.astro';
 import Scribble from '../../components/Scribble.astro';
 import { allEntries, tilt, type Entry } from '../../lib/entries';
 import { categoryBySlug } from '../../data/categories';
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props as { entry: Entry };
 const { Content } = await render(entry);
 const category = categoryBySlug(entry.data.category);
-const { image, imageAlt, gallery } = entry.data;
+const { image, imageAlt, gallery, links } = entry.data;
 
 // A gallery is laid out in rows of two, each image given width in proportion
 // to its own shape so that the pair come out the same height. Two stages of a
@@ -132,6 +133,8 @@ const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
     <div class="wrap prose">
       <Content />
     </div>
+
+    {links && <Links links={links} category={entry.data.category} />}
 
     <div class="wrap filed">
       <span class="hand filed-label">filed under</span>

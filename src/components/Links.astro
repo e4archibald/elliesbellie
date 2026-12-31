@@ -1,0 +1,107 @@
+---
+import Frame from './Frame.astro';
+import { tilt, type Entry } from '../lib/entries';
+
+interface Props {
+  links: NonNullable<Entry['data']['links']>;
+  category: Entry['data']['category'];
+}
+const { links, category } = Astro.props;
+
+/** "https://www.rawpixel.com/home/public-domain" → "rawpixel.com" */
+const domain = (address: string) => new URL(address).hostname.replace(/^www\./, '');
+---
+
+<!--
+  Places elsewhere on the web, each on a scrap of paper taped to the page: a
+  name, where it goes, and a note. A scrap with a screenshot carries it above
+  the words; one without is a smaller scrap, not one with a hole in it.
+-->
+<ul class="links wrap">
+  {
+    links.map((link) => (
+      <li class="print" style={`--r:${tilt(link.url, 1.2)}deg; --tr:${tilt(link.url, 5, 'tape')}deg`}>
+        {link.image && (
+          <Frame
+            image={link.image}
+            category={category}
+            ratio="16 / 10"
+            crop
+            widths={[320, 480, 640, 960]}
+            sizes="(max-width: 630px) 92vw, (max-width: 980px) 46vw, 300px"
+          />
+        )}
+        <div class="words">
+          <h2>
+            <a class="u-link" href={link.url}>{link.name}</a>
+          </h2>
+          <p class="domain mono">{domain(link.url)}</p>
+          <p class="note">{link.note}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .links {
+    list-style: none;
+    margin-block: clamp(44px, 6vw, 68px) 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    align-items: start;
+    gap: 46px clamp(20px, 3vw, 38px);
+  }
+
+  li {
+    transition: rotate 0.4s var(--ease), box-shadow 0.3s;
+  }
+  li:hover {
+    rotate: 0deg;
+    box-shadow: var(--lift-high);
+  }
+  /* A screenshot is known by its top: the name, the menu. And it is often
+     mostly white, so it gets a faint edge to keep it off the paper. */
+  li :global(img) {
+    object-position: top;
+  }
+  li :global(.frame::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(var(--ink-rgb) / 14%);
+  }
+
+  .words {
+    padding: 14px 10px 10px;
+  }
+  h2 {
+    font-size: 27px;
+    line-height: 1.1;
+  }
+  /* The whole scrap is the link, screenshot and all. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .domain {
+    margin: 8px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+  }
+  .note {
+    margin: 12px 0 0;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+</style>
