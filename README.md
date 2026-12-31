@@ -136,6 +136,26 @@ same moment photographed twice, and is better left out. It needs Pillow,
 numpy, OpenCV, SciPy and scikit-image (`pip install pillow numpy
 opencv-python-headless scipy scikit-image`).
 
+### A page of links
+
+For places elsewhere on the web, add `links`: each one is a scrap of paper
+taped to the page, in order, with its name, where it goes and a note (see
+`cool-creative-places-online.md`).
+
+```yaml
+links:
+  - name: Museo
+    url: https://museo.app      # the whole address — the build stops without the https://
+    image: ./name-museo.jpg     # optional — a screenshot, above the words
+    note: >-
+      What is good about it.
+```
+
+Screenshots can be added one at a time; a scrap without one is just the words.
+Crop off the browser's own bar and tabs first. They are all shown 16:9, cut
+from the top down, so a screenshot taken on a computer shows more than one
+taken on a phone.
+
 ### Images
 
 Images go next to the entry that uses them and are referenced relatively.
@@ -211,8 +231,8 @@ means changing that one line (plus a `base` if it moves under a path).
 ```
 src/
   components/     Wordmark, Nav (+ theme toggle), DrawnHeadline, Compare,
-                  Table, EntryCard, Frame, Layers, Scribble, PencilTrail,
-                  Footer
+                  Table, EntryCard, Frame, Layers, Links, Scribble,
+                  PencilTrail, Footer
   content/log/    the entries — one Markdown file each
   data/           the five categories, in page order
   layouts/        Base: head, fonts, theme script, nav + footer
