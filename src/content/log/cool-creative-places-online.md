@@ -40,7 +40,7 @@ links:
       I absolutely love the fact that you can just scroll and scroll and scroll on the home page.
       feels like an infinite moodboard in every direction. you really don’t know what the next
       scroll in what direction will bring you.
-  - name: Illuminated Initials
+  - name: Illuminated initial letters & ancient and modern alphabets
     url: https://archive.org/details/illuminatediniti00unse/page/n71/mode/2up
     note: >-
       for all my people that love calligraphy. even if you don’t its just generally interesting
@@ -51,12 +51,12 @@ links:
     note: >-
       a ton of ebooks you can view online. has corrections and has been proof read for your reading
       pleasure.
-  - name: archives.design
+  - name: Archives Design
     url: https://archives.design
     note: >-
       graphic design items from pretty much everything. get some nice inspiration from original
       works.
-  - name: Once Posted
+  - name: Onceposted
     url: https://onceposted.com
     note: >-
       browse an entire collection of postcards collected from flea markets, antique shops, and
@@ -67,7 +67,7 @@ links:
     note: >-
       literally just a gallery of playing cards with all different designs. its funny to see just
       how much of an artwork the world of playing cards can be.
-  - name: Ciggies
+  - name: Chinese Cigarette Museum
     url: https://www.ciggies.app/#collection
     note: >-
       maybe my favourite website out of all. the combinations of cigarettes with such beautiful
