@@ -42,7 +42,7 @@ The body, in Markdown.
 
 That is the only step. The cards on the homepage table and its filter
 counts, the two-stage slider, the log, the category pages, the counts in the
-footer and the RSS feed are all derived from these files — nothing to update
+footer, the RSS feed and the sitemap are all derived from these files — nothing to update
 by hand.
 
 ### Several images on one page
@@ -238,7 +238,8 @@ src/
   layouts/        Base: head, fonts, theme script, nav + footer
   lib/            entry queries, date formatting, base-aware url(), the
                   pen circle, the 3D view (three.js, loaded only where used)
-  pages/          / · /log/ · /log/[slug]/ · /c/[category]/ · /about/ · /rss.xml
+  pages/          / · /log/ · /log/[slug]/ · /c/[category]/ · /about/ · /rss.xml ·
+                  /sitemap.xml
   styles/         global.css (both palettes), fonts.css + the woff2 files
 ```
 
