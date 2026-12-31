@@ -55,7 +55,7 @@ const newer = i > 0 ? all[i - 1] : undefined;
 const older = i >= 0 && i < all.length - 1 ? all[i + 1] : undefined;
 ---
 
-<Base title={entry.data.title} description={entry.data.blurb}>
+<Base title={entry.data.title} description={entry.data.blurb} image={image} imageAlt={imageAlt}>
   <article class="entry">
     <header class="wrap entry-head">
       <p class="kicker">{entry.data.kicker}</p>
