@@ -152,8 +152,9 @@ links:
 ```
 
 Screenshots can be added one at a time; a scrap without one is just the words.
-They are cropped to one wide shape from the top down, so a screenshot taken on
-a computer shows more than one taken on a phone.
+Crop off the browser's own bar and tabs first. They are all shown 16:9, cut
+from the top down, so a screenshot taken on a computer shows more than one
+taken on a phone.
 
 ### Images
 
